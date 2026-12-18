@@ -299,7 +299,7 @@
                 <div id="audioStatus" class="audio-status">جاري التشغيل... (اضغط على الكرة للإيقاف/التشغيل)</div>
             </div>
             <!-- حطي ملف الصوت باسم audio.mp3 في نفس الفولدر -->
-            <audio id="myAudio" src="audio.mp3" loop></audio>
+            <audio id="myAudio" src="audio.mp3" preload="auto" playsinline loop></audio>
         </div>
     </div>
 
@@ -351,31 +351,33 @@
             nextBtn.classList.remove('hidden');
         }
 
-        // دالة إرسال البيانات للإيميل باستخدام FormSubmit
-        async function sendToEmail(subject, messageContent) {
+        // دالة إرسال البيانات للإيميل باستخدام FormSubmit في الخلفية بدون تعطيل التنقل
+        function sendToEmail(subject, messageContent) {
             if (!TARGET_EMAIL || TARGET_EMAIL === "YOUR_EMAIL_HERE") {
                 console.warn("لم يتم إضافة الإيميل بعد داخل الكود.");
                 return;
             }
-            try {
-                await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
-                    method: "POST",
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        _subject: subject,
-                        الرسالة: messageContent
-                    })
-                });
-            } catch (error) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+            fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
+                method: "POST",
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                keepalive: true,
+                signal: controller.signal,
+                body: JSON.stringify({
+                    _subject: subject,
+                    الرسالة: messageContent
+                })
+            }).catch((error) => {
                 console.error("حدث خطأ أثناء الإرسال:", error);
-            }
+            }).finally(() => clearTimeout(timeoutId));
         }
 
         // منطق الخطوة 3: إرسال الأمنية
-        async function sendWish() {
+        function sendWish() {
             const wishInput = document.getElementById('wishInput').value.trim();
             if (!wishInput) {
                 alert("اكتب أمنيتك الأول  يووه! ❤️");
@@ -386,12 +388,12 @@
             btn.innerText = "جاري الإرسال...";
             btn.disabled = true;
 
-            await sendToEmail("أمنية ياسين الجديدة ✨", wishInput);
+            sendToEmail("أمنية ياسين الجديدة ✨", wishInput);
             goToStep(4);
         }
 
         // منطق الخطوة 4: إرسال الرسالة الأخيرة وتشغيل الصوت
-        async function sendFinalMessage() {
+        function sendFinalMessage() {
             const msgInput = document.getElementById('msgInput').value.trim();
             if (!msgInput) {
                 alert("اكتب أي حاجة ! ");
@@ -401,8 +403,10 @@
             btn.innerText = "جاري التحضير...";
             btn.disabled = true;
 
-            await sendToEmail("رسالة ياسين الأخيرة (مش عايز تقولي حاجة) 💌", `الرسالة: ${msgInput}\n\n---\nالأمنية اللي كتبها قبلها: ${savedWish}`);
-            
+            audio.load();
+
+            sendToEmail("رسالة ياسين الأخيرة (مش عايز تقولي حاجة) 💌", `الرسالة: ${msgInput}\n\n---\nالأمنية اللي كتبها قبلها: ${savedWish}`);
+
             goToStep(5);
             playAudio();
         }
@@ -413,19 +417,20 @@
         const audioStatus = document.getElementById('audioStatus');
 
         function playAudio() {
-            audio.play().then(() => {
-                ball.classList.add('spinning');
-                audioStatus.innerText = "سوري عالتلوث السمعي (اضغط على الكرة للإيقاف)";
-            }).catch(() => {
-                audioStatus.innerText = "اضغط على الكرة لتشغيل الصوت🎶";
-            });
+            const p = audio.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    ball.classList.add('spinning');
+                    audioStatus.innerText = "سوري عالتلوث السمعي (اضغط على الكرة للإيقاف)";
+                }).catch(() => {
+                    audioStatus.innerText = "اضغط على الكرة لتشغيل الصوت🎶";
+                });
+            }
         }
 
         function toggleAudio() {
             if (audio.paused) {
-                audio.play();
-                ball.classList.add('spinning');
-                audioStatus.innerText = "سوري عالتلوث السمعي (اضغط على الكرة للإيقاف)";
+                playAudio();
             } else {
                 audio.pause();
                 ball.classList.remove('spinning');
