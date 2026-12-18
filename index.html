@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>احتفال بأحلى تلت سنين — Fares & Sondos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #190912;
+      --bg-2: #341022;
+      --bg-3: #531732;
+      --card-bg: rgba(255, 250, 252, 0.96);
+      --card-border: rgba(230, 57, 92, 0.28);
+      --primary: #c1121f;
+      --primary-dark: #8c0b15;
+      --accent: #e63946;
+      --text-dark: #260d18;
+      --text-muted: #693f52;
+      --soft-surface: #fff2f4;
+      --shadow: 0 26px 65px rgba(12, 3, 8, 0.52);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Cairo', sans-serif;
+      color: var(--text-dark);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(214, 40, 40, 0.24), transparent 45%),
+        radial-gradient(circle at 84% 78%, rgba(164, 19, 60, 0.24), transparent 50%),
+        linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* قلوب حمراء شبه ثلاثية الأبعاد في الواجهة الأولى فقط */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .hearts-layer.hidden-layer {
+      opacity: 0;
+    }
+
+    .heart-3d {
+      position: absolute;
+      bottom: -70px;
+      width: var(--size, 34px);
+      height: var(--size, 34px);
+      transform-style: preserve-3d;
+      animation: float3dHeart var(--duration, 11s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      filter: drop-shadow(0 10px 14px rgba(120, 0, 16, 0.55));
+    }
+
+    .heart-3d-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-45deg);
+      background: radial-gradient(circle at 30% 28%, #ff6b6b 0%, #e6192e 42%, #9e0014 82%, #5c000a 100%);
+      border-radius: 4px;
+      box-shadow:
+        inset 3px 3px 6px rgba(255, 190, 190, 0.55),
+        inset -4px -5px 8px rgba(45, 0, 6, 0.7);
+    }
+
+    .heart-3d-inner::before,
+    .heart-3d-inner::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: inherit;
+      box-shadow: inherit;
+    }
+
+    .heart-3d-inner::before {
+      top: -50%;
+      left: 0;
+    }
+
+    .heart-3d-inner::after {
+      top: 0;
+      left: 50%;
+    }
+
+    .heart-3d-gloss {
+      position: absolute;
+      top: 16%;
+      left: 22%;
+      width: 26%;
+      height: 16%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      transform: rotate(-35deg);
+      filter: blur(0.8px);
+      z-index: 2;
+    }
+
+    @keyframes float3dHeart {
+      0% {
+        transform: translateY(0) translateX(0) rotateY(0deg) rotateZ(0deg) scale(0.85);
+        opacity: 0;
+      }
+      14% {
+        opacity: 0.92;
+      }
+      50% {
+        transform: translateY(-55vh) translateX(18px) rotateY(28deg) rotateZ(12deg) scale(1);
+      }
+      88% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-115vh) translateX(-14px) rotateY(-22deg) rotateZ(-10deg) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 640px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen {
+      display: none;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 28px;
+      backdrop-filter: blur(16px);
+      animation: fadeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--soft-surface);
+      color: var(--primary);
+      border: 1px solid rgba(193, 18, 31, 0.22);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(193, 18, 31, 0.06);
+    }
+
+    h1, h2, h3 {
+      color: var(--text-dark);
+      line-height: 1.4;
+    }
+
+    .hero-title {
+      font-size: clamp(1.55rem, 4.4vw, 2.15rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .hero-name {
+      color: var(--primary);
+    }
+
+    .hero-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    .date-question-box {
+      background: #fff8f9;
+      border: 1.5px solid #f5cbd0;
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: right;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .date-question-title {
+      font-size: clamp(1.18rem, 3.4vw, 1.42rem);
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .date-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .date-option-btn {
+      width: 100%;
+      padding: 15px 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff6f7 100%);
+      border: 1.5px solid #ecc2c7;
+      border-radius: 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      box-shadow: 0 6px 16px rgba(38, 13, 24, 0.06);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .date-option-btn:hover {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #fff5f6 0%, #ffe6e9 100%);
+      color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px rgba(193, 18, 31, 0.14);
+    }
+
+    .date-option-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 24px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(193, 18, 31, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(193, 18, 31, 0.4);
+    }
+
+    /* شريط تقدم الكويز */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #ffe3e6;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 33.33%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-title {
+      font-size: clamp(1.3rem, 3.6vw, 1.65rem);
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      padding: 15px 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff9fa 100%);
+      border: 1.5px solid #f0c7cd;
+      border-radius: 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 5px 14px rgba(38, 13, 24, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #fff2f4;
+      transform: translateX(-4px);
+      box-shadow: 0 10px 20px rgba(193, 18, 31, 0.12);
+    }
+
+    .option-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+      margin-right: 12px;
+    }
+
+    .option-btn:hover .option-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* شاشة ما بعد الكويز */
+    .center-box {
+      text-align: center;
+    }
+
+    .post-quiz-question {
+      font-size: clamp(1.45rem, 4vw, 1.9rem);
+      font-weight: 800;
+      margin: 12px 0 24px;
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn-choice {
+      padding: 15px 20px;
+      border-radius: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .btn-yes {
+      background: #fff0f2;
+      color: var(--primary);
+      border: 2px solid #f2b5bc;
+      box-shadow: 0 6px 16px rgba(193, 18, 31, 0.08);
+    }
+
+    .btn-yes:hover {
+      background: #ffe0e4;
+      transform: translateY(-2px);
+    }
+
+    .btn-no {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(193, 18, 31, 0.28);
+    }
+
+    .btn-no:hover {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      transform: translateY(-2px);
+    }
+
+    .tease-note {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #fff0f2;
+      border: 1px dashed var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1rem;
+      display: none;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .tease-note.visible {
+      display: block;
+    }
+
+    /* الرسالة النهائية */
+    .letter-header {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 1.5px dashed #efc2c8;
+      margin-bottom: 24px;
+    }
+
+    .letter-top-date {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 20px rgba(193, 18, 31, 0.24);
+    }
+
+    .letter-to {
+      font-family: 'Amiri', serif;
+      font-size: clamp(2rem, 5.5vw, 2.75rem);
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .letter-meta {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .letter-meta .date-pill {
+      background: var(--soft-surface);
+      color: var(--primary);
+      border: 1px solid rgba(193, 18, 31, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .happy-message-box {
+      background: linear-gradient(135deg, #fff5f6, #ffe8ec);
+      border: 1.5px solid #f4b8c0;
+      border-radius: 22px;
+      padding: 22px 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 26px rgba(193, 18, 31, 0.08);
+    }
+
+    .happy-message-badge {
+      display: inline-block;
+      background: #ffffff;
+      color: var(--primary);
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      border: 1px solid #f2b8c0;
+    }
+
+    .happy-message-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.32rem;
+      line-height: 2;
+      color: var(--text-dark);
+      white-space: pre-line;
+    }
+
+    .audio-card {
+      background: linear-gradient(180deg, #fff8f9 0%, #fff0f2 100%);
+      border: 1.5px solid #f0c2c8;
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(38, 13, 24, 0.06);
+    }
+
+    .audio-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    audio {
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    .media-hint {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .signature {
+      text-align: left;
+      font-family: 'Amiri', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 8px;
+    }
+
+    /* المودالات Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 5, 13, 0.72);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(180deg, #ffffff 0%, #fff9fa 100%);
+      border: 2px solid #f2b8c0;
+      border-radius: 24px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.42);
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-box.sad-modal {
+      background: linear-gradient(180deg, #faf7f9 0%, #f1e9ee 100%);
+      border-color: #c9b4c0;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.88);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* إيموشن واقعي بظلال وتدرج لوني */
+    .realistic-emoji {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.3rem;
+      line-height: 1;
+      margin-bottom: 14px;
+      filter:
+        drop-shadow(0 8px 14px rgba(25, 6, 15, 0.28))
+        contrast(1.06)
+        saturate(1.12);
+    }
+
+    .modal-message {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .sad-modal .modal-message {
+      color: #4a2b3a;
+    }
+
+    .modal-subtext {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      line-height: 1.65;
+    }
+
+    .btn-sad {
+      width: 100%;
+      padding: 14px 22px;
+      background: linear-gradient(135deg, #5c3748 0%, #3d222f 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 24px rgba(45, 20, 32, 0.28);
+    }
+
+    .btn-sad:hover {
+      background: linear-gradient(135deg, #472837 0%, #2b1620 100%);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 480px) {
+      .screen {
+        padding: 26px 18px;
+        border-radius: 22px;
+      }
+
+      .date-options-grid,
+      .choice-row {
+        grid-template-columns: 1fr;
+      }
+
+      .happy-message-text {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- قلوب حمراء شبه ثلاثية الأبعاد في الواجهة الأولى فقط -->
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <main class="app-wrapper">
+    <!-- 1. شاشة البداية والسؤال الأول عن تاريخ الاحتفال -->
+    <section id="welcomeScreen" class="screen active center-box">
+      <div class="badge">✨ احتفال بأحلى تلت سنين ✨</div>
+      <h1 class="hero-title">احلي مسا على <span class="hero-name">Fares</span> <span class="realistic-emoji" style="font-size:1.7rem;margin:0;filter:drop-shadow(0 4px 8px rgba(150,0,20,0.35));">❤️</span></h1>
+      <p class="hero-subtitle">
+        احتفال صغنن من قلبي لحبيب قلبي.
+      </p>
+
+      <div class="date-question-box">
+        <h2 class="date-question-title">تفتكر الاحتفال دا بمناسبة يوم ايه ؟</h2>
+        <div class="date-options-grid" id="dateOptionsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 2. الكويز التفاعلي -->
+    <section id="quizScreen" class="screen">
+      <div class="quiz-top">
+        <span class="step-text" id="stepText">السؤال 1 من 3</span>
+        <span class="step-text">ركزز هاا ركزز 😉</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <h2 class="question-title" id="questionTitle"></h2>
+      <div class="options-list" id="optionsList"></div>
+    </section>
+
+    <!-- 3. شاشة ما بعد الكويز -->
+    <section id="postQuizScreen" class="screen center-box">
+      <div class="badge">🎉 خلص الكويز يحياتي!</div>
+      <h2 class="post-quiz-question">فاكر كدا خلصنا خالص؟</h2>
+      <div class="choice-row">
+        <button type="button" class="btn btn-choice btn-yes" id="postYesBtn">آه</button>
+        <button type="button" class="btn btn-choice btn-no" id="postNoBtn">لأ</button>
+      </div>
+      <div class="tease-note" id="teaseNote">لا طبعاً</div>
+    </section>
+
+    <!-- 4. الرسالة النهائية -->
+    <section id="letterScreen" class="screen">
+      <header class="letter-header">
+        <div class="letter-top-date">15/12/2023</div>
+        <div class="letter-to">Fares حبيبي</div>
+        <div class="letter-meta">
+          <span class="date-pill">15/12/2023</span>
+          <span>•</span>
+          <span>three years together</span>
+        </div>
+      </header>
+
+      <!-- Happy Message بعد الأسئلة وقبل المقطع الصوتي -->
+      <div class="happy-message-box">
+        <div class="happy-message-badge">💕 Happy Message 💕</div>
+        <p class="happy-message-text">مش مصدقة إننا كملنا ٣ سنين مع بعض.. الوقت جري بطريقة غريبة، وإنت لسه أكتر حد بيفرق معايا في اليوم كله. تلات سنين كاملين مستحملني فيهم ولسه مكمل؟ ده لوحده محتاج شهادة تقدير! 😂❤️ بس بجد، دول من أحلى وأصدق الحاجات اللي حصلتلي، وكل يوم عدى فيهم كان ليه طعم مختلف عشان إنت موجود.
+يمكن في الأول كان الموضوع مجرد بداية، بس دلوقتي إنت بقيت جزء مني ومن يومي ومن تفكيري. في التلات سنين دول عرفت يعني إيه حد يبقى فاهمني من غير ما أتكلم، عارف إمتى أكون مبسوطة وإمتى محتاجة اللي يطبطب عليا من غير ما أقول، وحد بيستحمل تقلباتي ووقتي الصعب قبل الحلو، وحد وجوده لوحده بيطمني وبيشيل عني كتير. كبرنا سوا، وعرفنا بعض أكتر، بحب طريقتك، وبحب إحساسي وأنا جنبك، وبحب إن مهما الدنيا لفت بينا ومهما ضغطت علينا، بفضل حاسة إننا دايماً بنرجع لبعض.
+بحبك يا فارس ومهما لفيت مش هلاقي حد زيك.. أنا بحبك مش بس عشان اللحظات الحلوة، أنا بحبك عشان إنت السند، والصحبة، والبيت اللي برجعله، والأمان، والاختيار اللي بختاره كل يوم من جديد مهما حصل. شكراً على كل مرة هونت فيها عليا، وعلى كل تفصيلة صغيرة عملتها عشان تفرحني، بحب وجودك في حياتي بكل تفاصيله.
+ربنا يخليك ليا ويخليني ليك ويبعد عننا أي حاجة وحشة، ويا رب دايماً مع بعض والسنين الجاية والعمر كله سوا بنفس القرب والمحبة دي. ربنا يخليك ليا في كل اللي جاي، وتفضل دايماً حبيبي اللي مفيش زيه، وكل سنة وانت منور حياتي.</p>
+      </div>
+
+      <!-- المقطع الصوتي بعد الـ Happy Message -->
+      <div class="audio-card">
+        <div class="audio-title">اغنية مني ليك 🎧</div>
+        <audio controls preload="metadata" id="loveAudio">
+          <source src="voice-note.mp3" type="audio/mpeg" />
+          <source src="voice-note.mp4" type="audio/mp4" />
+          متصفحك لا يدعم تشغيل المقطع الصوتي.
+        </audio>
+        <div class="media-hint">بحبك <strong>بحبك</strong> (بحبك)</div>
+      </div>
+
+      <div class="signature">— من سندستك 💕</div>
+    </section>
+  </main>
+
+  <!-- Modal الإجابة الصحيحة للتاريخ -->
+  <div class="modal-backdrop" id="correctDateModal" role="dialog" aria-modal="true" aria-labelledby="correctDateMsg">
+    <div class="modal-box">
+      <span class="realistic-emoji">😘</span>
+      <p class="modal-message" id="correctDateMsg">بوسة ليك عشان شطور</p>
+      <p class="modal-subtext">شطور يلا نكمل</p>
+      <button type="button" class="btn btn-primary" id="startMiniTestBtn"> بينا تيست صغنون</button>
+    </div>
+  </div>
+
+  <!-- Modal الإجابة الخاطئة للتاريخ (شكل نكد) -->
+  <div class="modal-backdrop" id="wrongDateModal" role="dialog" aria-modal="true" aria-labelledby="wrongDateMsg">
+    <div class="modal-box sad-modal">
+      <span class="realistic-emoji">😡</span>
+      <p class="modal-message" id="wrongDateMsg">زعلت منك على فكرة.. مش ده اليوم</p>
+      <p class="modal-subtext">هنكد عليك ركز وافتكر يومنا كويس😡...</p>
+      <button type="button" class="btn btn-sad" id="tryAgainDateBtn">هحاول تاني</button>
+    </div>
+  </div>
+
+  <!-- Modal الإجابة غير الصحيحة في الكويز -->
+  <div class="modal-backdrop" id="wrongModal" role="dialog" aria-modal="true" aria-labelledby="modalMsg">
+    <div class="modal-box">
+      <span class="realistic-emoji">🚫</span>
+      <p class="modal-message" id="modalMsg">😡طب مفيش احتفال هاا</p>
+      <p class="modal-subtext">اختار الإجابة الصح علشان نكمل 🎉</p>
+      <button type="button" class="btn btn-primary" id="retryBtn">الرجوع والاختيار تاني</button>
+    </div>
+  </div>
+
+  <script>
+    const dateOptions = [
+      { label: "14/02/2023", isCorrect: false },
+      { label: "15/12/2023", isCorrect: true },
+      { label: "01/01/2024", isCorrect: false },
+      { label: "16/05/2024", isCorrect: false }
+    ];
+
+    const questions = [
+      {
+        question: "بتحب ايه اكتر حاجة؟",
+        options: [
+          { text: "بيتزا سخنة وجبنة سايحة 🍕", isSondos: false },
+          { text: "برجر وبطاطس مقرمشة 🍔", isSondos: false },
+          { text: "بحب سندس حبيبتي 💕", isSondos: true },
+          { text: "أكلة بحرية أو شاورما 🌯", isSondos: false }
+        ]
+      },
+      {
+        question: "ايه هو ناديك المفضل اللي بتشجعه؟",
+        options: [
+          { text: "الأهلي 🔴", isSondos: false },
+          { text: "الزمالك ⚪", isSondos: false },
+          { text: "ريال مدريد أو برشلونة ⚽", isSondos: false },
+          { text: "مبحبش قد سندس ❤️", isSondos: true }
+        ]
+      },
+      {
+        question: "لو نفسك تسافر مكان هتسافر فين؟",
+        options: [
+          { text: "باريس أو لندن ✈️", isSondos: false },
+          { text: "المالديف وشواطئ البحر 🏝️", isSondos: false },
+          { text: "دبي أو إسطنبول 🏙️", isSondos: false },
+          { text: "أفضل مع سندس حبيبتي 💕", isSondos: true }
+        ]
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+
+    const heartsLayer = document.getElementById("heartsLayer");
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const postQuizScreen = document.getElementById("postQuizScreen");
+    const letterScreen = document.getElementById("letterScreen");
+
+    const dateOptionsGrid = document.getElementById("dateOptionsGrid");
+    const correctDateModal = document.getElementById("correctDateModal");
+    const wrongDateModal = document.getElementById("wrongDateModal");
+    const startMiniTestBtn = document.getElementById("startMiniTestBtn");
+    const tryAgainDateBtn = document.getElementById("tryAgainDateBtn");
+
+    const stepText = document.getElementById("stepText");
+    const progressFill = document.getElementById("progressFill");
+    const questionTitle = document.getElementById("questionTitle");
+    const optionsList = document.getElementById("optionsList");
+
+    const wrongModal = document.getElementById("wrongModal");
+    const retryBtn = document.getElementById("retryBtn");
+
+    const postYesBtn = document.getElementById("postYesBtn");
+    const postNoBtn = document.getElementById("postNoBtn");
+    const teaseNote = document.getElementById("teaseNote");
+
+    function showScreen(targetScreen) {
+      [welcomeScreen, quizScreen, postQuizScreen, letterScreen].forEach((screen) => {
+        screen.classList.remove("active");
+      });
+      targetScreen.classList.add("active");
+
+      if (targetScreen === welcomeScreen) {
+        heartsLayer.classList.remove("hidden-layer");
+      } else {
+        heartsLayer.classList.add("hidden-layer");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderDateOptions() {
+      dateOptionsGrid.innerHTML = "";
+      dateOptions.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "date-option-btn";
+        btn.textContent = item.label;
+
+        btn.addEventListener("click", () => {
+          if (item.isCorrect) {
+            correctDateModal.classList.add("active");
+          } else {
+            wrongDateModal.classList.add("active");
+          }
+        });
+
+        dateOptionsGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion(index) {
+      const q = questions[index];
+      currentQuestionIndex = index;
+
+      stepText.textContent = `السؤال ${index + 1} من ${questions.length}`;
+      progressFill.style.width = `${((index + 1) / questions.length) * 100}%`;
+      questionTitle.textContent = q.question;
+      optionsList.innerHTML = "";
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = opt.text;
+
+        const dotSpan = document.createElement("span");
+        dotSpan.className = "option-dot";
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(dotSpan);
+
+        btn.addEventListener("click", () => {
+          if (opt.isSondos) {
+            if (currentQuestionIndex < questions.length - 1) {
+              renderQuestion(currentQuestionIndex + 1);
+            } else {
+              teaseNote.classList.remove("visible");
+              showScreen(postQuizScreen);
+            }
+          } else {
+            wrongModal.classList.add("active");
+          }
+        });
+
+        optionsList.appendChild(btn);
+      });
+    }
+
+    startMiniTestBtn.addEventListener("click", () => {
+      correctDateModal.classList.remove("active");
+      renderQuestion(0);
+      showScreen(quizScreen);
+    });
+
+    tryAgainDateBtn.addEventListener("click", () => {
+      wrongDateModal.classList.remove("active");
+    });
+
+    wrongDateModal.addEventListener("click", (e) => {
+      if (e.target === wrongDateModal) {
+        wrongDateModal.classList.remove("active");
+      }
+    });
+
+    retryBtn.addEventListener("click", () => {
+      wrongModal.classList.remove("active");
+    });
+
+    wrongModal.addEventListener("click", (e) => {
+      if (e.target === wrongModal) {
+        wrongModal.classList.remove("active");
+      }
+    });
+
+    postYesBtn.addEventListener("click", () => {
+      teaseNote.textContent = "مخلصناش لا طبعاً";
+      teaseNote.classList.add("visible");
+    });
+
+    postNoBtn.addEventListener("click", () => {
+      showScreen(letterScreen);
+    });
+
+    // توليد قلوب حمراء شبه ثلاثية الأبعاد في الواجهة الأولى فقط
+    (function create3dRedHearts() {
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const heart = document.createElement("div");
+        heart.className = "heart-3d";
+
+        const size = 24 + (i % 4) * 9;
+        const duration = 9.5 + (i % 5) * 2.1;
+        const delay = -(i * 1.35);
+        const left = (i * 7.2) % 94;
+
+        heart.style.setProperty("--size", `${size}px`);
+        heart.style.setProperty("--duration", `${duration}s`);
+        heart.style.setProperty("--delay", `${delay}s`);
+        heart.style.left = `${left}%`;
+
+        const inner = document.createElement("div");
+        inner.className = "heart-3d-inner";
+
+        const gloss = document.createElement("div");
+        gloss.className = "heart-3d-gloss";
+        inner.appendChild(gloss);
+
+        heart.appendChild(inner);
+        heartsLayer.appendChild(heart);
+      }
+    })();
+
+    renderDateOptions();
+  </script>
+</body>
+</html>
